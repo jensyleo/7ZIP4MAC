@@ -29,6 +29,7 @@
 		3DDA5789F2F4534D8EBBF618 /* ext.icns in Resources */ = {isa = PBXBuildFile; fileRef = F428E210B11238E76C8AEDC9 /* ext.icns */; };
 		3E85614159D091F4BF1DFC95 /* PasswordPromptView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AE541D389A4A9FB280F2BE5 /* PasswordPromptView.swift */; };
 		40561945B7C1AC70C655D811 /* AssociableFormat.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4164381AC4B9936A936D47F /* AssociableFormat.swift */; };
+		41C349E7807D238A390B83B5 /* vol.icns in Resources */ = {isa = PBXBuildFile; fileRef = 44AA2A065E54C2C392CA0FD0 /* vol.icns */; };
 		42203BD89E25AC4E64603E1A /* QuickLookPreviewer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 255F3D93BBEFD8490F558E89 /* QuickLookPreviewer.swift */; };
 		445F1DE373C922CA8A095FDC /* fat.icns in Resources */ = {isa = PBXBuildFile; fileRef = 2C7BFA7A67A0D7DC9452E897 /* fat.icns */; };
 		44718170F763A265DA94040D /* udf.icns in Resources */ = {isa = PBXBuildFile; fileRef = 3948D796D33ADCECD39DB354 /* udf.icns */; };
@@ -118,6 +119,7 @@
 		3DB4EC54D03D72544DFF406B /* Engine */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Engine; path = App/Resources/Engine; sourceTree = SOURCE_ROOT; };
 		3DDE56908D5C037032D27A63 /* FileListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileListView.swift; sourceTree = "<group>"; };
 		40DC54C2B2D262C79F248BE3 /* lzh.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = lzh.icns; sourceTree = "<group>"; };
+		44AA2A065E54C2C392CA0FD0 /* vol.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = vol.icns; sourceTree = "<group>"; };
 		451A5898DCAF44B3924C4007 /* nsis.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = nsis.icns; sourceTree = "<group>"; };
 		477A45A3EC2EC6C4EB6882E1 /* OpenArchiveWindowRegistry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenArchiveWindowRegistry.swift; sourceTree = "<group>"; };
 		5B7823ED623BF68AEB7AD010 /* bz2.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = bz2.icns; sourceTree = "<group>"; };
@@ -332,6 +334,7 @@
 				A9EE7973316E9135DCDEB39E /* vhd.icns */,
 				F36D1DC4C141146CC108F875 /* vhdx.icns */,
 				BD9D424B2E76233700B684EA /* vmdk.icns */,
+				44AA2A065E54C2C392CA0FD0 /* vol.icns */,
 				A92A24701CD773EBBF80F42B /* wim.icns */,
 				D2DDBC46ED15197B08A63254 /* xar.icns */,
 				AF2269F473D98CF629067D88 /* xip.icns */,
@@ -417,7 +420,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
-				LastUpgradeCheck = 1430;
+				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					5390228FBFFCFC7F7058853C = {
 						DevelopmentTeam = "";
@@ -485,6 +488,7 @@
 				78BEC2CF5DA9D3CC2A2F61AB /* vhd.icns in Resources */,
 				489F5D94735455FF5FFCBBCE /* vhdx.icns in Resources */,
 				382495E2002A1F5F6CBA7D0A /* vmdk.icns in Resources */,
+				41C349E7807D238A390B83B5 /* vol.icns in Resources */,
 				999F2BB9CFAAA8B6D80F9D7C /* wim.icns in Resources */,
 				227E0FF6EA6BBD567F061311 /* xar.icns in Resources */,
 				CC5D275D670377B222679264 /* xip.icns in Resources */,
@@ -630,7 +634,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 1.7.40;
+				MARKETING_VERSION = 1.7.41;
 				PRODUCT_BUNDLE_IDENTIFIER = com.jensyleo.sevenzip4mac;
 				PRODUCT_NAME = 7ZIP4MAC;
 				SDKROOT = macosx;
@@ -720,7 +724,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 1.7.40;
+				MARKETING_VERSION = 1.7.41;
 				PRODUCT_BUNDLE_IDENTIFIER = com.jensyleo.sevenzip4mac;
 				PRODUCT_NAME = 7ZIP4MAC;
 				SDKROOT = macosx;

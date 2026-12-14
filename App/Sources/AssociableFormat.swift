@@ -56,6 +56,8 @@ public struct AssociableFormat: Identifiable, Hashable, Sendable {
         .init(key: "nsis", displayName: "NSIS", utTypeIdentifier: "\(ownPrefix).nsis-archive", tier: .lessCommon),
         .init(key: "lzma", displayName: "LZMA", utTypeIdentifier: "\(ownPrefix).lzma-archive", tier: .lessCommon),
         .init(key: "ar", displayName: "AR", utTypeIdentifier: "\(ownPrefix).ar-archive", tier: .lessCommon),
+        .init(key: "001", displayName: "Split archive volumes (.001, .002…)", utTypeIdentifier: "\(ownPrefix).split-archive", tier: .lessCommon),
+        .init(key: "vol", displayName: "RAR/ARJ/ZIP volumes (.r00, .a01, .z01…)", utTypeIdentifier: "\(ownPrefix).volume-archive", tier: .lessCommon),
 
         // MARK: Disk & filesystem images (yellow)
         .init(key: "squashfs", displayName: "SquashFS", utTypeIdentifier: "\(ownPrefix).squashfs-image", tier: .diskImage),

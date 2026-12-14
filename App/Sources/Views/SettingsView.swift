@@ -153,7 +153,7 @@ struct SettingsView: View {
     /// system dialog/actual handler-switch happen — only turning a toggle
     /// off-then-on, or this button, actually calls `FileAssociationService`.
     private func associateRecommended() {
-        let recommended = AssociableFormat.allKeys.subtracting(["iso", "dmg", "pkg"])
+        let recommended = AssociableFormat.allKeys.subtracting(["iso", "dmg", "pkg", "001", "vol"])
         settings.associatedFormatKeys = recommended
         let formats = AssociableFormat.all.filter { recommended.contains($0.key) }
         Task { await FileAssociationService.associate(all: formats, settings: settings) }

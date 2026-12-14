@@ -153,7 +153,8 @@ public final class ArchiveViewModel {
     /// Opens an archive at the given URL, replacing any current content. If
     /// it turns out to be encrypted, the unlock prompt is shown.
     public func open(url: URL, password: String? = nil) {
-        attemptOpen(url: url, password: password)
+        // A later volume of a split archive (…7z.002) opens through the first.
+        attemptOpen(url: SplitVolumes.firstVolume(for: url), password: password)
     }
 
     /// Submits a password entered in the unlock prompt.

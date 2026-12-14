@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import SevenZipKit
 
 /// Intercepts every "open this file" request (Finder double-click, Open
 /// With, `open -a`) at the AppKit level, before SwiftUI's own automatic
@@ -30,8 +31,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func application(_ application: NSApplication, open urls: [URL]) {
         guard !urls.isEmpty else { return }
         Self.isOpeningFileAtLaunch = true
-        for url in urls {
-            guard AppURLRouter.command(for: url) != nil else { continue }
+        // Selecting several volumes of one split archive (001, 002, 003…) and
+        // opening them together must open that archive once, through its
+        // first volume, not one window per file.
+        var seen = Set<URL>()
+        for original in urls {
+            guard AppURLRouter.command(for: original) != nil else { continue }
+            let url = SplitVolumes.firstVolume(for: original)
+            guard seen.insert(url).inserted else { continue }
             if OpenArchiveWindowRegistry.focusIfOpen(url) { continue }
             openWindow?(value: url as URL?)
         }

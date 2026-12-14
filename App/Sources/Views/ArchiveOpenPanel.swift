@@ -33,7 +33,7 @@ enum ArchiveOpenPanel {
         // these match our own `UTExportedTypeDeclarations` in Info.plist.
         let ownIdentifierSuffixes = [
             "arj-archive", "lzh-archive", "wim-archive", "rpm-archive", "deb-archive",
-            "chm-archive", "nsis-archive", "lzma-archive", "ar-archive",
+            "chm-archive", "nsis-archive", "lzma-archive", "ar-archive", "split-archive", "volume-archive",
             "squashfs-image", "ext-image", "fat-image", "ntfs-image", "hfs-image",
             "apfs-image", "vhd-image", "vhdx-image", "vmdk-image", "qcow-image",
             "vdi-image", "udf-image",
