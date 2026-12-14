@@ -5,14 +5,15 @@ feel like a first-party Apple application. 7ZIP4MAC is a frontend only: it drive
 the official, unmodified `7zz` engine, which is bundled inside the application
 (plus a small fallback for damaged multi-part RAR sets — see below).
 
-> Status: **v1.7.40**
+> Status: **v1.7.41**
 
 ![7ZIP4MAC screenshot](docs/screenshot.png)
 
 ## Features
 
 - **Open and browse** almost anything 7-Zip supports (7z, zip, tar, gz, bz2, xz,
-  rar, iso, cab, cpio, arj, lzh, wim, rpm, deb, chm, and more) with hierarchical
+  rar, iso, cab, cpio, arj, lzh, wim, rpm, deb, chm, split archives such as
+  `name.7z.001`, and more) with hierarchical
   folder navigation, sortable columns, and real per-file-type icons.
 - **Extract** the whole archive or a selection, with live progress
   (percent/speed/ETA), cancellation, and a configurable policy for files that

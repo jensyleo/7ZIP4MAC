@@ -3,6 +3,16 @@
 All notable changes to 7ZIP4MAC are documented here. This project follows
 [Semantic Versioning](https://semver.org/).
 
+## [1.7.41] — 2026-12-14
+
+### Added
+- Multi-volume archives are now recognised by every one of their volumes, not only the first. Files such as `name.7z.001`, `name.7z.002`, … (up to `.999`), `name.zip.001`, and the numbered volumes of other tools — `.r00`–`.r99` (RAR, old style), `.a01`–`.a99` (ARJ) and `.z01`–`.z99` (split ZIP) — get their own icon, and 7ZIP4MAC is offered for them in "Open With" and in the open panel. Settings ▸ File Types has two new entries, "Split archive volumes (.001, .002…)" and "RAR/ARJ/ZIP volumes (.r00, .a01, .z01…)", to make the app their default; they are left out of the recommended set, so they are never switched on for you.
+- Opening any volume other than the first now opens the whole set through the first volume beside it, where 7-Zip on its own fails or sees only a fragment: `name.7z.002` → `name.7z.001`, new-style RAR `name.part2.rar` → `name.part1.rar` (keeping the zero padding), old-style RAR `name.r00`, `.r01`… → `name.rar`, ARJ `name.a01`… → `name.arj`. Split ZIPs made by Info-ZIP or WinZip (`.z01`…`.zip`) already open from any part. Selecting several volumes of one set and opening them together opens the archive once, not one window per file.
+- The redirect only applies to these naming forms: a bare `name.001` or `video.mkv.001` made by another tool is left alone.
+
+### Note
+- macOS tells file types apart by the last extension only, so it offers the app for any file ending in a volume number, not just `.7z.NNN`; a compound extension cannot be declared. The app makes the difference itself when opening.
+
 ## [1.7.40] — 2026-11-17
 
 ### Fixed

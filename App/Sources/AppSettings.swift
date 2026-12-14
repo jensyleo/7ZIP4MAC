@@ -143,7 +143,7 @@ public final class AppSettings {
         // except ISO/DMG/PKG — those override macOS's built-in mount/install
         // behavior, so they default off and require an explicit opt-in.
         self.associatedFormatKeys = (defaults.array(forKey: Keys.associations) as? [String])
-            .map(Set.init) ?? AssociableFormat.allKeys.subtracting(["iso", "dmg", "pkg"])
+            .map(Set.init) ?? AssociableFormat.allKeys.subtracting(["iso", "dmg", "pkg", "001", "vol"])
         self.originalHandlerPaths = (defaults.dictionary(forKey: Keys.originalHandlers) as? [String: String]) ?? [:]
         self.hasShownFileTypesOnboarding = defaults.bool(forKey: Keys.fileTypesOnboardingShown)
         // Automation is opt-in: off by default when unset.
