@@ -98,7 +98,10 @@ struct SevenZip4MacApp: App {
 
                 Button("Extract All…") {
                     guard let viewModel = focusedViewModel, let archive = viewModel.archive,
-                          let folder = DestinationPanel.present(suggestedName: archive.url.lastPathComponent)
+                          let folder = DestinationPanel.present(
+                              suggestedName: archive.url.lastPathComponent,
+                              startingIn: archive.url.deletingLastPathComponent()
+                          )
                     else { return }
                     viewModel.extract(into: folder, intoSubfolder: settings.extractIntoSubfolder)
                 }
