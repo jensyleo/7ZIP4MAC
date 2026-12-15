@@ -66,8 +66,11 @@ enum ArchiveOpenPanel {
 @MainActor
 enum DestinationPanel {
     /// Shows the panel and returns the chosen folder, or nil if cancelled.
-    static func present(suggestedName: String? = nil) -> URL? {
+    /// - Parameter startingIn: Where the panel opens — for extraction, the
+    ///   folder the archive itself is in, so a plain Return extracts beside it.
+    static func present(suggestedName: String? = nil, startingIn: URL? = nil) -> URL? {
         let panel = NSOpenPanel()
+        panel.directoryURL = startingIn
         panel.allowsMultipleSelection = false
         panel.canChooseDirectories = true
         panel.canChooseFiles = false

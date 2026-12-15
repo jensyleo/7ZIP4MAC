@@ -496,7 +496,8 @@ struct ContentView: View {
     private func extract() {
         guard let archive = viewModel.archive else { return }
         guard let folder = DestinationPanel.present(
-            suggestedName: archive.url.lastPathComponent
+            suggestedName: archive.url.lastPathComponent,
+            startingIn: archive.url.deletingLastPathComponent()
         ) else { return }
         // Selected file paths (folders are implied by their contents' paths).
         // ".." (the up-a-folder row) isn't a real archive entry, so it's

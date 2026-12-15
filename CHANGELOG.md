@@ -3,6 +3,11 @@
 All notable changes to 7ZIP4MAC are documented here. This project follows
 [Semantic Versioning](https://semver.org/).
 
+## [1.7.42] — 2026-12-15
+
+### Changed
+- Extract and Extract All now open their "where to extract" panel in the folder the archive itself is in, instead of wherever the panel was last left, so a plain Return extracts beside the archive. The panel still lets you pick any other folder.
+
 ## [1.7.41] — 2026-12-14
 
 ### Added
