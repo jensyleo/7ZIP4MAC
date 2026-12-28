@@ -56,6 +56,15 @@ public struct ProgressAggregator: Sendable {
         items[id] = item
     }
 
+    /// Gives the item one more phase than it was registered with — for work
+    /// that turned out to need a stage nobody expected (a copy to another
+    /// volume after an extraction that was meant to land in place).
+    public mutating func addPhase(_ id: UUID) {
+        guard var item = items[id] else { return }
+        item.phases += 1
+        items[id] = item
+    }
+
     /// Closes the item's current phase as fully done and starts a new one at 0.
     public mutating func startNextPhase(_ id: UUID) {
         guard var item = items[id] else { return }

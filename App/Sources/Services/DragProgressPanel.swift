@@ -23,6 +23,7 @@ final class DragTransferState {
 
     private(set) var progress: ProgressInfo = .zero
     private(set) var title = ""
+    private var isCancelling = false
 
     private var items: [UUID: ItemInfo] = [:]
     private var aggregator = ProgressAggregator()
@@ -33,8 +34,11 @@ final class DragTransferState {
     func register(name: String, expectedBytes: UInt64 = 0) -> UUID {
         let id = UUID()
         items[id] = ItemInfo(name: name)
-        // Every drag-out item goes through two phases: extract, then move.
-        aggregator.register(id, phases: 2, expectedTotal: expectedBytes)
+        // A drag-out item is written once, straight to its destination (see
+        // `DragOut.extractStaged`), so it is one stage of work. Only if it has
+        // to be copied afterwards (a staging folder that could not be written)
+        // does a second stage get added.
+        aggregator.register(id, phases: 1, expectedTotal: expectedBytes)
         refresh(force: true)
         return id
     }
@@ -43,6 +47,7 @@ final class DragTransferState {
         guard items[id]?.phase != phase else { return }
         items[id]?.phase = phase
         if phase == .moving {
+            aggregator.addPhase(id)
             aggregator.startNextPhase(id)
         }
         refresh(force: true)
@@ -66,6 +71,8 @@ final class DragTransferState {
 
     /// The panel's single Cancel button stops every item of the drag.
     func cancelAll() {
+        isCancelling = true
+        refresh(force: true)
         for item in items.values { item.onCancel?() }
     }
 
@@ -100,12 +107,8 @@ final class DragTransferState {
     private func publish() {
         lastPublish = .now
         let snapshot = aggregator.snapshot()
-        // Every item is counted twice (extract, then move). The bar needs that;
-        // the sizes and the speed shown are the data itself — half — so "Size"
-        // reads 2.4 GB of 2.4 GB, not a total that shrinks as phases are
-        // measured, and the time left follows the end-to-end speed.
-        let processed = snapshot.processed / 2
-        let total = snapshot.total / 2
+        let processed = snapshot.processed
+        let total = snapshot.total
         let rate = estimator.rate(processed: processed)
         let remaining = RateEstimator.remaining(total: total, processed: processed, rate: rate)
         progress = ProgressInfo(
@@ -117,7 +120,9 @@ final class DragTransferState {
             currentFile: latestFile
         )
         let anyExtracting = items.values.contains { $0.phase == .extracting }
-        if items.count == 1, let only = items.values.first {
+        if isCancelling {
+            title = "Cancelling…"
+        } else if items.count == 1, let only = items.values.first {
             title = only.phase == .extracting
                 ? "Extracting \(only.name)"
                 : "Moving \(only.name) to destination"

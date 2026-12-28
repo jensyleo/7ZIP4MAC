@@ -107,16 +107,21 @@ private final class ArchiveEntryFilePromiseProvider: NSFilePromiseProvider, NSFi
                 // extra ones back so only a couple hit the archive together.
                 try await panelController.acquireSlot()
                 defer { panelController.releaseSlot() }
-                let extractedURL = try await DragOut.extract(
-                    entryPath: entryPath, archiveURL: archiveURL, password: password
+                let staged = try await DragOut.extractStaged(
+                    entryPath: entryPath, archiveURL: archiveURL, password: password,
+                    stagingIn: url.deletingLastPathComponent()
                 ) { info in
                     Task { @MainActor in item.report(info) }
                 }
+                let extractedURL = staged.item
+                defer { try? FileManager.default.removeItem(at: staged.staging) }
                 if Task.isCancelled { throw CancellationError() }
                 if FileManager.default.fileExists(atPath: url.path) {
                     try FileManager.default.removeItem(at: url)
                 }
-                item.phase = .moving
+                // Normally a rename inside the destination volume: no second
+                // stage. Only a real copy gets its own.
+                if !DragOut.isSameVolume(extractedURL, url) { item.phase = .moving }
                 try await DragOut.moveWithProgress(from: extractedURL, to: url) { copied, total in
                     Task { @MainActor in
                         item.report(ProgressInfo(
