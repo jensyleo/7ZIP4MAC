@@ -3,6 +3,13 @@
 All notable changes to 7ZIP4MAC are documented here. This project follows
 [Semantic Versioning](https://semver.org/).
 
+## [1.7.43] — 2026-12-28
+
+### Fixed
+- Dragging a large entry out of an archive to a network share (an archive on one NAS, a destination on another machine over SMB) sat at 50% with no movement. The item was first extracted to a folder on the Mac and then copied again to its destination in a second stage whose progress could not be seen — the size of a file on a share does not change until the copy ends — and the bar counted that stage as the second half of the work. The item is now extracted straight into a hidden staging folder beside its destination and put in place by a rename, which costs nothing, so the data is written once and the bar follows the extraction from 0 to 100%. It needs no free space on the Mac for the item either. If the destination cannot hold a staging folder, the old route is used, with a copy that now counts the bytes it writes.
+- Cancel did not stop a drag-out while it was working. A copy to another volume could not be interrupted at all, and 7-Zip, while waiting on a slow network read or write, could take a very long time to answer the polite request to stop. The copy now checks for Cancel between pieces and removes what it wrote; 7-Zip is ended for good if it has not stopped two seconds after Cancel; and the panel reads "Cancelling…" at once. A cancelled or failed drag-out leaves no staging folder behind.
+- The size shown in the drag panel was half the real size once the item had been put in place.
+
 ## [1.7.42] — 2026-12-15
 
 ### Changed

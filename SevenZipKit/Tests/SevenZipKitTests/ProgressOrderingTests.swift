@@ -64,3 +64,31 @@ struct AggregatorExpectedTotalTests {
         #expect(aggregator.snapshot().fraction == 1)
     }
 }
+
+@Suite("Aggregator phases")
+struct AggregatorPhaseTests {
+    @Test("a single-stage item reaches 100% with its extraction alone")
+    func singleStage() {
+        var aggregator = ProgressAggregator()
+        let id = UUID()
+        aggregator.register(id, phases: 1, expectedTotal: 1_000)
+        aggregator.update(id, processed: 500, total: 1_000)
+        #expect(abs(aggregator.snapshot().fraction - 0.5) < 0.0001, "half way through the only stage is 50%, not 25%")
+        aggregator.finish(id)
+        #expect(aggregator.snapshot().fraction == 1)
+    }
+
+    @Test("an extra stage added later still ends at 100%")
+    func addedStage() {
+        var aggregator = ProgressAggregator()
+        let id = UUID()
+        aggregator.register(id, phases: 1, expectedTotal: 1_000)
+        aggregator.update(id, processed: 1_000, total: 1_000)
+        aggregator.addPhase(id)
+        aggregator.startNextPhase(id)
+        aggregator.update(id, processed: 400, total: 1_000)
+        #expect(aggregator.snapshot().total == 2_000)
+        aggregator.finish(id)
+        #expect(aggregator.snapshot().fraction == 1)
+    }
+}

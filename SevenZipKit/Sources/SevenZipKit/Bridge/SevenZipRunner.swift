@@ -46,7 +46,18 @@ private final class ProcessBox: @unchecked Sendable {
         lock.lock()
         defer { lock.unlock() }
         terminated = true
-        process?.terminate()
+        guard let process else { return }
+        process.terminate()
+        // 7-Zip answers SIGTERM at its next safe point, which on a network
+        // share can be a long way off while it waits on a read or a write. If
+        // it is still there after a moment, end it for good.
+        let pid = process.processIdentifier
+        DispatchQueue.global().asyncAfter(deadline: .now() + 2) { [self] in
+            lock.lock()
+            let stillRunning = self.process?.isRunning == true
+            lock.unlock()
+            if stillRunning { kill(pid, SIGKILL) }
+        }
     }
 }
 

@@ -55,14 +55,41 @@ enum DragOut {
         password: String?,
         progress: @escaping @Sendable (ProgressInfo) -> Void = { _ in }
     ) async throws -> URL {
+        try await extractStaged(entryPath: entryPath, archiveURL: archiveURL, password: password, progress: progress).item
+    }
+
+    /// Same, but can stage the extraction inside `stagingIn` — for a drag-out,
+    /// the folder the item is going to. Extracting there means the item is
+    /// written once, to its destination volume, and put in place by a rename
+    /// that costs nothing; staging in the system temporary folder instead
+    /// meant writing it there first and then copying all of it again over the
+    /// network, which for a large archive doubled the time, needed that much
+    /// free space on the Mac and left the bar parked while the copy ran.
+    /// Falls back to the temporary folder if that folder cannot be written.
+    /// The caller removes `staging` when it is done with `item`.
+    @MainActor
+    static func extractStaged(
+        entryPath: String,
+        archiveURL: URL,
+        password: String?,
+        stagingIn parent: URL? = nil,
+        progress: @escaping @Sendable (ProgressInfo) -> Void = { _ in }
+    ) async throws -> (item: URL, staging: URL) {
         let viewModel = OpenArchiveWindowRegistry.viewModel(for: archiveURL)
         let effectiveURL = viewModel?.effectiveArchiveURL ?? archiveURL
         let executable = try BundledEngine.resolve()
         let service = ArchiveService(executable: executable, fallback: BundledEngine.resolveFallback())
 
-        try FileManager.default.createDirectory(at: stagingRoot, withIntermediateDirectories: true)
-        let temp = stagingRoot.appending(path: UUID().uuidString, directoryHint: .isDirectory)
-        try FileManager.default.createDirectory(at: temp, withIntermediateDirectories: true)
+        let temp: URL
+        if let parent,
+           case let beside = parent.appending(path: ".7zip4mac-\(UUID().uuidString)", directoryHint: .isDirectory),
+           (try? FileManager.default.createDirectory(at: beside, withIntermediateDirectories: false)) != nil {
+            temp = beside
+        } else {
+            try FileManager.default.createDirectory(at: stagingRoot, withIntermediateDirectories: true)
+            temp = stagingRoot.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+            try FileManager.default.createDirectory(at: temp, withIntermediateDirectories: true)
+        }
 
         let request = ExtractionRequest(
             archiveURL: effectiveURL,
@@ -72,10 +99,16 @@ enum DragOut {
             overwritePolicy: .overwrite,
             totalUncompressedSize: Self.uncompressedSize(forEntryPath: entryPath, in: viewModel?.entries ?? [])
         )
-        try await service.extract(request, progress: progress)
-        let extracted = try locateExtractedItem(forEntryPath: entryPath, in: temp)
-        try Self.rejectSymlinkEscapingScratch(extracted, scratch: temp)
-        return extracted
+        do {
+            try await service.extract(request, progress: progress)
+            let extracted = try locateExtractedItem(forEntryPath: entryPath, in: temp)
+            try Self.rejectSymlinkEscapingScratch(extracted, scratch: temp)
+            return (extracted, temp)
+        } catch {
+            // Cancelled or failed: leave nothing half-written behind.
+            try? FileManager.default.removeItem(at: temp)
+            throw error
+        }
     }
 
     /// Sums the uncompressed size of `entryPath` — itself if it's a file, or
@@ -107,47 +140,39 @@ enum DragOut {
         to destination: URL,
         progress: @escaping @Sendable (_ copiedBytes: UInt64, _ totalBytes: UInt64) -> Void
     ) async throws {
+        let total = Self.totalSize(of: source)
         guard !Self.isSameVolume(source, destination) else {
             try FileManager.default.moveItem(at: source, to: destination)
-            progress(1, 1)
+            progress(max(total, 1), max(total, 1))
             return
         }
-        let total = Self.totalSize(of: source)
-        guard total > 0 else {
-            try ResilientCopy.copyItem(at: source, to: destination)
-            try? FileManager.default.removeItem(at: source)
-            progress(1, 1)
-            return
+        // The copy counts the bytes it writes itself — polling the size of a
+        // file on a network share does not move until the copy ends, which
+        // left the bar parked at the end of the extraction — and it looks at
+        // the cancel flag between pieces, where `FileManager.copyItem` could
+        // not be stopped once started.
+        let cancelled = CancelFlag()
+        try await withTaskCancellationHandler {
+            try await Task.detached(priority: .userInitiated) {
+                try ResilientCopy.copyItem(
+                    at: source, to: destination,
+                    progress: { progress(min($0, max(total, 1)), max(total, 1)) },
+                    shouldCancel: { cancelled.isSet }
+                )
+            }.value
+        } onCancel: {
+            cancelled.set()
         }
-        try await withThrowingTaskGroup(of: Void.self) { group in
-            group.addTask {
-                try ResilientCopy.copyItem(at: source, to: destination)
-            }
-            group.addTask {
-                while !Task.isCancelled {
-                    try await Task.sleep(nanoseconds: 150_000_000)
-                    let copied = Self.totalSize(of: destination)
-                    progress(min(copied, total), total)
-                }
-            }
-            try await group.next()  // the copy task, in practice — the poller never finishes on its own
-            group.cancelAll()
-        }
-        // `FileManager.copyItem` above is a synchronous, uninterruptible
-        // call — cancelling this Task while it's running can't stop it
-        // mid-copy, so by the time control gets here after a Cancel click,
-        // `destination` already holds a complete copy. Leaving that in place
-        // while still reporting "cancelled" would silently duplicate the
-        // item at the drop location instead of the clean no-op a cancel
-        // should be, so it's removed here instead of being left behind
-        // (`source`, still safe in scratch, is untouched either way — swept
-        // later by `sweepStaleStaging`).
-        guard !Task.isCancelled else {
-            try? FileManager.default.removeItem(at: destination)
-            throw CancellationError()
-        }
-        progress(total, total)
+        progress(max(total, 1), max(total, 1))
         try? FileManager.default.removeItem(at: source)
+    }
+
+    /// A flag a cancelling task can raise for a copy running on another thread.
+    private final class CancelFlag: @unchecked Sendable {
+        private let lock = NSLock()
+        private var value = false
+        var isSet: Bool { lock.lock(); defer { lock.unlock() }; return value }
+        func set() { lock.lock(); value = true; lock.unlock() }
     }
 
     /// Whether `source` and the folder `destination` will land in are on the
@@ -156,7 +181,7 @@ enum DragOut {
     /// (an unreadable volume identifier) are treated as "different volumes",
     /// the safer assumption: it only costs a redundant copy+delete instead
     /// of silently skipping real progress reporting that was needed.
-    private static func isSameVolume(_ source: URL, _ destination: URL) -> Bool {
+    static func isSameVolume(_ source: URL, _ destination: URL) -> Bool {
         guard
             let sourceID = try? source.resourceValues(forKeys: [.volumeIdentifierKey]).volumeIdentifier as? AnyHashable,
             let destID = try? destination.deletingLastPathComponent()
